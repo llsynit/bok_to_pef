@@ -8,7 +8,8 @@ $show-print-page-numbers: true !default;
 $show-braille-page-numbers: true !default;
 $line-spacing: false !default;
 $include-notes: true !default;
-$notes-placement: end-of-volume !default;
+// Let Pipeline place the notes unless the job explicitly requests a placement.
+$notes-placement: pipeline-default !default;
 $default-table-class: table-matrix !default;
 $page-width: 40 !default;
 $hyphenation: true !default;
@@ -1168,13 +1169,15 @@ a[epub|type~="noteref"] {
 			}
 		}
 	}
-	@if ($notes-placement == "bottom-of-page" or $notes-placement == "end-of-volume") {
+	@if ($notes-placement == "bottom-of-page" or $notes-placement == "end-of-volume" or $notes-placement == "pipeline-default") {
 		html {
 			&:has(noteref, a[epub|type~="noteref"])::alternate {
 				@include endnotes-title;
 				-daisy-flow: endnotes-title;
 			}
 		}
+	}
+	@if ($notes-placement == "bottom-of-page" or $notes-placement == "end-of-volume") {
 		@-daisy-volume {
 			@end {
 				content: -daisy-flow(endnotes-title, document)
