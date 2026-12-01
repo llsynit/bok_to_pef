@@ -15,6 +15,17 @@
         </xsl:copy>
     </xsl:template>
     
+    <!-- Keep the source book title and its link target while omitting its TOC entry. -->
+    <xsl:template match="*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6]
+                         [tokenize(@epub:type, '\s+') = 'fulltitle']">
+        <xsl:copy>
+            <xsl:apply-templates select="@* except @class"/>
+            <xsl:attribute name="class" select="string-join(distinct-values(
+                (tokenize(normalize-space(@class), '\s+')[. != ''], 'pef-book-title')), ' ')"/>
+            <xsl:apply-templates select="node()"/>
+        </xsl:copy>
+    </xsl:template>
+
     <!-- The EPUB stylesheet is outside the PEF job context. -->
     <xsl:template match="html/head/link[tokenize(lower-case(normalize-space(@rel)), '\s+') = 'stylesheet']
                          [normalize-space(@href) = ('css/ebok.css', './css/ebok.css')]"/>
