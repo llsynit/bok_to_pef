@@ -204,6 +204,12 @@
     <xsl:template match="html:body[f:types(.) = ('toc','toc-brief')]" mode="clean" priority="2"/>
     <xsl:template match="html:body/html:section[f:types(.) = ('toc','toc-brief')]" mode="clean" priority="2"/>
     
+    <!-- A merged book can wrap the printed front-matter TOC in another section. -->
+    <xsl:template match="html:section[f:types(.) = 'toc']
+                            [ancestor-or-self::*[f:types(.) = 'frontmatter']]
+                            [not(ancestor::*[f:types(.) = ('part','chapter','bodymatter','backmatter')])]"
+                  mode="clean" priority="2"/>
+
     <!-- move colophon and copyright-page to the end of the book -->
     <xsl:template match="html:*[f:types(.) = 'colophon'] | dtbook:level1[f:classes(.) = 'colophon']" mode="clean" priority="2"/>
     <xsl:template match="html:*[f:types(.) = 'copyright-page'] | dtbook:level1[f:classes(.) = 'copyright-page']" mode="clean" priority="2"/>
