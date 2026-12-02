@@ -1157,17 +1157,6 @@ a[epub|type~="noteref"] {
 		.notes-placement-fallback {
 			-obfl-use-when-collection-not-empty: endnotes;
 		}
-	} @else if ($notes-placement == "end-of-book") {
-		html {
-			&:has(noteref)::after,
-			&:has(a[epub|type~="noteref"])::after {
-				&::before {
-					@include endnotes-title;
-					page-break-before: right;
-				}
-				content: -daisy-flow(endnotes, document);
-			}
-		}
 	}
 	@if ($notes-placement == "bottom-of-page" or $notes-placement == "end-of-volume" or $notes-placement == "pipeline-default") {
 		html {
