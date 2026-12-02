@@ -26,6 +26,15 @@
         </xsl:copy>
     </xsl:template>
 
+    <!-- Backlinks inside notes provide navigation in EPUB, but emboss as prose in PEF. -->
+    <xsl:template match="*[tokenize(@epub:type, '\s+') = ('note','footnote','endnote','rearnote')]
+                         //a[tokenize(@role, '\s+') = 'doc-backlink']"/>
+
+    <!-- Drop a paragraph only when its sole content consists of backlink anchors. -->
+    <xsl:template match="*[tokenize(@epub:type, '\s+') = ('note','footnote','endnote','rearnote')]
+                         //p[a][not(text()[normalize-space()])]
+                            [not(*[not(self::a[tokenize(@role, '\s+') = 'doc-backlink'])])]"/>
+
     <!-- The EPUB stylesheet is outside the PEF job context. -->
     <xsl:template match="html/head/link[tokenize(lower-case(normalize-space(@rel)), '\s+') = 'stylesheet']
                          [normalize-space(@href) = ('css/ebok.css', './css/ebok.css')]"/>
