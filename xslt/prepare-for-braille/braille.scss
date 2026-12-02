@@ -795,6 +795,8 @@ figure.pef-image {
 
 	> aside.fig-desc > p:last-child::after {
 		content: "⠠⠆";
+		/* The closing cells follow the translated text, including its capitals terminator. */
+		-daisy-text-transform: none;
 	}
 }
 
