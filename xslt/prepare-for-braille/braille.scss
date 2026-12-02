@@ -709,7 +709,7 @@ div {
 /*                Images                                                      */
 /* -------------------------------------------------------------------------- */
 
-figure.image,
+figure.image:not(.pef-image),
 figure.image-series {
 	display: block;
 
@@ -754,11 +754,47 @@ figure.image-series {
 }
 
 /* Indent img and figcaption if they follow another element in the same figure */
-figure.image > :not(img:not([alt]), img[alt=""], img[alt="image"]) ~,
+figure.image:not(.pef-image) > :not(img:not([alt]), img[alt=""], img[alt="image"]) ~,
 figure.image-series > * ~ figure.image > {
 	img[alt]:not([alt=""],[alt="image"])::after,
 	figcaption {
 		text-indent: 2;
+	}
+}
+
+/* Standalone image figures in braille reading order. */
+figure.pef-image {
+	display: block;
+	margin: 1 0 1 2;
+	text-indent: 0;
+
+	> img[alt]:not([alt=""],[alt="image"])::after {
+		display: block;
+		content: "Bilde: " attr(alt);
+	}
+
+	> figcaption,
+	> aside.fig-desc {
+		display: block;
+		margin: 0;
+		text-indent: 2;
+
+		> p {
+			margin: 0;
+			text-indent: 0;
+		}
+
+		> p:first-child {
+			text-indent: 2;
+		}
+	}
+
+	> aside.fig-desc > p:first-child::before {
+		content: "⠰⠄";
+	}
+
+	> aside.fig-desc > p:last-child::after {
+		content: "⠠⠆";
 	}
 }
 

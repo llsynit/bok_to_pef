@@ -15,6 +15,22 @@
         </xsl:copy>
     </xsl:template>
     
+    <!-- Normalize standalone image figures for the braille edition. -->
+    <xsl:template match="figure[tokenize(@class, '\s+') = 'image']
+                         [not(ancestor::figure)][count(img) = 1]
+                         [not(* except (img | figcaption | aside[tokenize(@class, '\s+') = 'fig-desc']))]
+                         [not(aside[not(*[1][self::p] and *[last()][self::p])])]
+                         [not(text()[normalize-space()])]">
+        <xsl:copy>
+            <xsl:apply-templates select="@* except @class"/>
+            <xsl:attribute name="class" select="concat(normalize-space(@class), ' pef-image')"/>
+            <xsl:apply-templates select="img"/>
+            <xsl:apply-templates select="figcaption"/>
+            <xsl:apply-templates select="aside"/>
+            <xsl:apply-templates select="comment() | processing-instruction()"/>
+        </xsl:copy>
+    </xsl:template>
+
     <!-- Keep the source book title and its link target while omitting its TOC entry. -->
     <xsl:template match="*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6]
                          [tokenize(@epub:type, '\s+') = 'fulltitle']">
@@ -32,7 +48,8 @@
 
     <!-- Drop a paragraph only when its sole content consists of backlink anchors. -->
     <xsl:template match="*[tokenize(@epub:type, '\s+') = ('note','footnote','endnote','rearnote')]
-                         //p[a][not(text()[normalize-space()])]
+                         //p[a][not(aside[not(*[1][self::p] and *[last()][self::p])])]
+                         [not(text()[normalize-space()])]
                             [not(*[not(self::a[tokenize(@role, '\s+') = 'doc-backlink'])])]"/>
 
     <!-- The EPUB stylesheet is outside the PEF job context. -->
