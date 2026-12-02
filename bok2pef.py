@@ -73,6 +73,36 @@ def _env_float(name, default):
         return float(default)
 
 
+def _source_guidelines(path):
+    # Follow the declaration precedence in pre-processing.xsl. Read the input
+    # head before later HTML serialization can move text outside property meta.
+    for _, head in etree.iterparse(str(path), events=("end",), tag=("{http://www.w3.org/1999/xhtml}head", "head"),
+                                   resolve_entities=False, no_network=True, huge_tree=True):
+        metas = head.findall("{*}meta")
+        for attr in ("property", "name"):
+            for meta in metas:
+                if meta.get(attr) == "nordic:guidelines":
+                    value = "".join(meta.itertext()) if attr == "property" else meta.get("content", "")
+                    if value.strip():
+                        return value.strip()
+        break
+    return None
+
+
+def _ng2020_note_parameters(parameters):
+    # Pipeline accepts legacy sequences of features as well as Sass maps.
+    if not parameters or not parameters.strip() or parameters.strip() == "()":
+        return "(notes-placement:end-of-chapter)"
+    if re.search(r"""(?:^|[(,])\s*['"]?notes-placement['"]?\s*:""", parameters):
+        return parameters
+    value = parameters.strip()
+    if value.startswith("(") and value.endswith(")"):
+        if re.fullmatch(r"(?:\(\s*[\w-]+\s*:[^(),]*\)\s*)+", value):
+            return value + "(notes-placement:end-of-chapter)"
+        return "(notes-placement: end-of-chapter, " + value[1:]
+    return parameters
+
+
 def _pipeline_url():
     value = os.getenv("DAISY_PIPELINE_URL", "").strip()
 
@@ -1609,6 +1639,11 @@ def bok_to_pef(
         **args_from_queue,
         "source": file_name,
     }
+
+    if _source_guidelines(html_path) == "2020-1":
+        parameters = requested_arguments.get("stylesheet-parameters")
+        if parameters is None or isinstance(parameters, str):
+            requested_arguments["stylesheet-parameters"] = _ng2020_note_parameters(parameters)
 
     if args_from_queue:
         logger.info(
