@@ -420,6 +420,42 @@ p.line {
 	display: block;
 }
 
+/* NG2020 and NG2025 use inline elements for the source lines. */
+div.verse > p.linegroup,
+div.line-by-line > p.linegroup {
+	margin: 0;
+	text-indent: 0;
+
+	& + p.linegroup {
+		margin-top: 1;
+	}
+
+	> span.line,
+	> span.line_indent,
+	> span.line-indent,
+	> span.line_longindent,
+	> span.line-longindent {
+		display: block;
+		margin-left: 2;
+		text-indent: -2;
+
+		/* Each line is already a block. Suppress the redundant separator. */
+		+ br:not([class]):not([id]):not([epub|type]) {
+			display: none;
+		}
+	}
+
+	> span.line_indent,
+	> span.line-indent {
+		margin-left: 4;
+	}
+
+	> span.line_longindent,
+	> span.line-longindent {
+		margin-left: 6;
+	}
+}
+
 /* -------------------------------------------------------------------------- */
 /*                Text formatting                                             */
 /* -------------------------------------------------------------------------- */
